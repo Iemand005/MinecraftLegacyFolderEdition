@@ -19,25 +19,41 @@ class HelloView : public IShellView, public IFolderView {
     IShellBrowser* m_browser = nullptr;
     IShellFolder* m_folder;
 
+    static void LaunchApp(HWND host) {
+        const WCHAR* exe = L"D:\\MCLCE-MinecraftConsoles-09df892\\build\\windows64\\Minecraft.Client\\Debug\\Minecraft.Client.exe";
+        const WCHAR* dir = L"D:\\MCLCE-MinecraftConsoles-09df892\\build\\windows64\\Minecraft.Client\\Debug";
+
+        WCHAR cmd[MAX_PATH + 64];
+        wsprintfW(cmd, L"\"%s\" --parent %I64u", exe, (UINT64)(UINT_PTR)host);
+
+        STARTUPINFOW si = { sizeof(si) };
+        PROCESS_INFORMATION pi = {};
+        if (!CreateProcessW(exe, cmd, nullptr, nullptr, FALSE, 0, nullptr, dir, &si, &pi)) {
+            CreateWindowExW(0, L"STATIC", L"Could not start Minecraft.Client.exe",
+                WS_CHILD | WS_VISIBLE, 10, 10, 400, 20, host, nullptr, g_inst, nullptr);
+            return;
+        }
+        CloseHandle(pi.hThread);
+        CloseHandle(pi.hProcess);
+    }
+
     static LRESULT CALLBACK WndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         if (msg == WM_NCCREATE)
             SetWindowLongPtrW(h, GWLP_USERDATA,
                 (LONG_PTR)((CREATESTRUCTW*)lp)->lpCreateParams);
         HelloView* self = (HelloView*)GetWindowLongPtrW(h, GWLP_USERDATA);
         switch (msg) {
-        case WM_CREATE: {
-            HWND label = CreateWindowExW(0, L"STATIC", L"Hello, world!",
-                WS_CHILD | WS_VISIBLE | SS_CENTER | SS_CENTERIMAGE,
-                0, 0, 0, 0, h, (HMENU)1, g_inst, nullptr);
-            SendMessageW(label, WM_SETFONT,
-                (WPARAM)GetStockObject(DEFAULT_GUI_FONT), TRUE);
+        case WM_CREATE:
+            LaunchApp(h);
             return 0;
-        }
         case WM_SIZE:
-            MoveWindow(GetDlgItem(h, 1), 0, 0, LOWORD(lp), HIWORD(lp), TRUE);
+            if (HWND child = GetWindow(h, GW_CHILD))
+                SetWindowPos(child, nullptr, 0, 0, LOWORD(lp), HIWORD(lp),
+                    SWP_NOZORDER | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS);
             return 0;
         case WM_SETFOCUS:
             if (self && self->m_browser) self->m_browser->OnViewWindowActive(self);
+            if (HWND child = GetWindow(h, GW_CHILD)) SetFocus(child);
             return 0;
         }
         return DefWindowProcW(h, msg, wp, lp);
