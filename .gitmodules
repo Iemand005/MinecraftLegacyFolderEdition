@@ -1,0 +1,3 @@
+[submodule "IShellFolder"]
+	path = IShellFolder
+	url = https://github.com/Iemand005/IShellFolder
