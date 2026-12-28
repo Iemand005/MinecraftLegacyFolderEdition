@@ -47,13 +47,13 @@ class HelloView : public IShellView, public IFolderView {
             LaunchApp(h);
             return 0;
         case WM_SIZE:
-            if (HWND child = GetWindow(h, GW_CHILD))
+            if (HWND child = ::GetWindow(h, GW_CHILD))
                 SetWindowPos(child, nullptr, 0, 0, LOWORD(lp), HIWORD(lp),
                     SWP_NOZORDER | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS);
             return 0;
         case WM_SETFOCUS:
             if (self && self->m_browser) self->m_browser->OnViewWindowActive(self);
-            if (HWND child = GetWindow(h, GW_CHILD)) SetFocus(child);
+            if (HWND child = ::GetWindow(h, GW_CHILD)) SetFocus(child);
             return 0;
         }
         return DefWindowProcW(h, msg, wp, lp);
