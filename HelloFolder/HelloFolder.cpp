@@ -3,7 +3,7 @@
 #include <shlobj.h>
 #include <shlwapi.h>
 #include <new>
-#include "../Common.h"
+#include "../../IShellFolder/Common.h"
 
 // {7B1E4C2A-9D3F-4E8B-A6C1-5F0D2B8E9A47}
 static const CLSID CLSID_Hello = {0x7B1E4C2A,0x9D3F,0x4E8B,{0xA6,0xC1,0x5F,0x0D,0x2B,0x8E,0x9A,0x47}};
